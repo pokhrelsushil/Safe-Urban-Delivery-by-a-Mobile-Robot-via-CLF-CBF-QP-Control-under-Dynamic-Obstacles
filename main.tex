@@ -64,19 +64,16 @@ In terms of dynamic obstacle avoidance, significant research has focused on pred
 
 Moreover, studies focusing on the societal implications of ADR deployment emphasize the importance of public perception and social compliance. Research indicates that existing ADRs, such as those from Starship Technologies and Amazon, operate at pedestrian speeds (approximately 1--2 m/s) and are designed to comply with pedestrian rules~\cite{Starship2022}. Public acceptance appears to correlate positively with exposure and reliable interactions with ADRs; however, concerns about traffic interference, privacy due to onboard cameras, and potential noise production remain prevalent~\cite{Kapser2021a}. Therefore, conducting field studies is essential to understand public sentiment and integrate ethical considerations into the deployment of ADRs while ensuring safety.
 
-In summary, the literature collectively underscores the advancements in safe control mechanisms for ADR navigation, particularly highlighting the integration of CBFs with CLFs in real-time optimization frameworks. Additionally, it emphasizes the need for robust perception systems to forecast obstacle dynamics and societal considerations to ensure responsible deployment in urban environments. Collectively, these insights contribute to developing a comprehensive framework aimed at effectively addressing the multifaceted challenges presented by ADR operations in pedestrian-dense areas.
+All things considered, the literature emphasizes the development of safe control mechanisms for ADR navigation, with a focus on the incorporation of CBFs and CLFs in real-time optimization frameworks. It also highlights the necessity of strong perception systems to predict the dynamics of obstacles and social factors in order to guarantee responsible deployment in urban settings. Together, these realizations aid in the creation of an all-encompassing framework intended to successfully handle the complex issues raised by ADR operations in pedestrian-heavy zones.
 
 \section{Materials and Methods}
 
 \subsection{Robot Model}
-To model the autonomous delivery robot, we adopt a planar unicycle framework, which effectively captures the kinematics of differential-drive robots. The state of the robot is represented as \(\mathbf{x} = [x, y, \theta]^T\), where \((x, y)\) denotes the 2D position, and \(\theta\) is the heading angle. The control inputs consist of linear and angular velocities given by \(\mathbf{u} = [v, \omega]^T\). The continuous-time dynamic behavior is described by the equations:
-\begin{equation}
-\dot{x} = v \cos \theta, \quad \dot{y} = v \sin \theta, \quad \dot{\theta} = \omega,
-\end{equation}
-This model assumes actuator limits characterized by \(|v| \leq v_{\text{max}}\) and \(|\omega| \leq \omega_{\text{max}}\). The maximum linear speed \(v_{\text{max}}\) and angular speed \(\omega_{\text{max}}\) are set to 1.0 m/s and 1.0 rad/s, respectively, approximating pedestrian speeds, which can be adjusted for specific hardware configurations. Furthermore, we constrain the robot to generally move forward, thus \(v \geq 0\).
+I  used a planar unicycle framework, which accurately represents the kinematics of differential-drive robots, to model the autonomous delivery robot. The robot's state can be expressed as \(\mathbf{x} = [x, y, \theta]^T\), where \((x, y)\) indicates the 2D position and \(\theta\) is the heading angle. The linear and angular velocities provided by \(\mathbf{u} = [v, \omega]^T\) make up the control inputs. The following equations describe the dynamic behavior in continuous time: \begin{equation} \dot{x} = v \cos \theta, \quad \dot{y} = v \sin \theta, \quad \dot{\theta} = \omega, \end{equation}
+The actuator limits assumed by this model are represented by \(|v| \leq v_{\text{max}}\) and \(|\omega| \leq \omega_{\text{max}}\). To approximate pedestrian speeds, the maximum linear speed \(v_{\text{max}}\) and angular speed \(\omega_{\text{max}}\) are set at 1.0 m/s and 1.0 rad/s, respectively. These can be changed for different hardware configurations. Additionally, we constrain the robot to move forward in general, so \(v \geq 0\).
 
-\subsection{Control Lyapunov Function (CLF)}
-To steer the robot towards its designated goal, we introduce a Control Lyapunov Function (CLF). A widely used approximation for navigation is the squared distance to the goal point defined by:
+\subsection{Control Lyapunov Function \textbf{(CLF})}
+To steer the robot towards its designated goal, I  introduced a Control Lyapunov Function (CLF). A widely used approximation for navigation is the squared distance to the goal point defined by:
 \begin{equation}
 V(\mathbf{x}) = \|\mathbf{p} - \mathbf{p}_{\text{goal}}\|^2 = (x - x_{\text{goal}})^2 + (y - y_{\text{goal}})^2,
 \end{equation}
@@ -84,7 +81,8 @@ where \(\mathbf{p} = (x, y)\) denotes the robot's position and \((x_{\text{goal}
 
 The time derivative of the Lyapunov function along the robot's trajectories is:
 \begin{equation}
-\dot{V}(\mathbf{x}, \mathbf{u}) = \nabla V \cdot \dot{\mathbf{x}} = 2(x - x_{\text{goal}})(v \cos \theta) + 2(y - y_{\text{goal}})(v \sin \theta).
+\dot{V}(\mathbf{x},\mathbf{u}) = \nabla V \cdot \dot{\mathbf{x}} = 2(x - x_{\text{goal}})(v \cos \theta) + 2(y - y_{\text{goal}})
+(v \sin \theta).
 \end{equation}
 In control theory terms, this can be expressed as \(\dot{V} = L_f V + L_g V \cdot \mathbf{u}\), where \(L_f V = 0\) (indicating no drift when \(v = 0\)) and \(L_g V\) impacts the control input \(v\) only. We formulate the CLF constraint in a relaxed form:
 \begin{equation}
@@ -92,7 +90,7 @@ L_f V(\mathbf{x}) + L_g V(\mathbf{x}) \mathbf{u} + c V(\mathbf{x}) \leq \delta,
 \end{equation}
 where \(c > 0\) is a convergence rate, and \(\delta \geq 0\) serves as a slack variable accommodating potential temporary deviations from strict goal-following due to obstacles.
 
-\subsection{Control Barrier Function (CBF)}
+\subsection{Control Barrier Function \textbf{(CBF})}
 To ensure safety, we develop Control Barrier Functions (CBFs), defining safe distances from obstacles. Obstacles are modeled as moving points within the plane, represented by their time-evolving positions \(\mathbf{p}_i(t) = (x_i(t), y_i(t))\). The CBF for obstacle \(i\) is formulated as:
 \begin{equation}
 h_i(\mathbf{x}, t) = \|\mathbf{p} - \mathbf{p}_i(t)\|^2 - d_{\text{safe}}^2,
@@ -125,73 +123,71 @@ The control for the robot is executed through a Quadratic Program (QP) formulate
 The objective function penalizes large control efforts and slack usage, prioritizing the maintenance of operational safety. Significant weights on the slack variable \(P\) steer the algorithm towards satisfying the CLF condition unless necessary for safety~\cite{Ames2017a}. The QP formulation allows the robot to adjust its velocities while ensuring actuator limits and safety constraints are respected. It is designed to be computationally efficient and solvable in real-time.
 
 \subsection{Simulation Environment}
-We implemented the CLF-CBF-QP controller within a custom simulation environment using Python. The computational tasks leverage NumPy for efficient vector calculations, with the unicycle dynamics integrated utilizing a simple Euler method (time step \(\Delta t = 0.05 \, \text{s}\)). The QP constraints are resolved through \texttt{scipy.optimize.minimize}, specifically the SLSQP method that adeptly manages the reduced dimensional space of decision variables. An adaptable scenario is featured, where the robot must navigate from a start position to a goal located in the path of a moving pedestrian modeled as a dynamic point.
+I used Python to implement the CLF-CBF-QP controller in a customized simulation environment. The unicycle dynamics are integrated using a straightforward Euler method (time step \(\Delta t = 0.05 \, \text{s}\)), and the computational tasks make use of NumPy for effective vector computations. \texttt{scipy.optimize.minimize} is used to resolve the QP constraints; in particular, the SLSQP method, which skillfully handles the reduced dimensional space of decision variables. An adaptable scenario is featured, where the robot must navigate from a start position to a goal located in the path of a moving pedestrian modeled as a dynamic point.
 
-Performance metrics are recorded during the simulation to evaluate the effectiveness of the control algorithm, including:
-\begin{itemize}
-    \item \textbf{Task success}: Defined by whether the robot can successfully reach within 0.1 m of the goal without incurring collisions.
-    \item \textbf{Safety}: Assessed by the minimum distance maintained from any obstacle and whether the CBF constraints are honored consistently.
-    \item \textbf{Time efficiency}: Comparison of travel time against the ideal scenario of moving unimpeded towards the goal at maximum speed.
-    \item \textbf{Control effort/energy}: Evaluated as the integral of \(v^2 + \omega^2\) over time, serving as a proxy for energy consumption.
+To assess the control algorithm's efficacy, performance metrics are tracked throughout the simulation, such as:
+\begin{itemize} \item \textbf{Task success}: Determined by whether the robot can successfully approach the objective within 0.1 meters without running into any obstacles.
+    \item \textbf{Safety}: Determined by the smallest distance kept from any obstruction and the consistency with which the CBF constraints are adhered to.
+    \item \textbf{Time efficiency}: A comparison of travel time with the optimal situation, which is to move as fast as possible and unhindered towards the goal.
+    \item \textbf{Control effort/energy}: A proxy for energy consumption, calculated as the integral of \(v^2 + \omega^2\) over time.
 \end{itemize}
 
 \subsection{Code Structure}
-The software architecture is methodically organized to facilitate reusability and maintainability. Key components include distinct classes for:
-\begin{itemize}
-    \item \textbf{UnicycleModel}: Representing the robot with state management and state propagation methods.
-    \item \textbf{CLFCBFQP\_Controller}: Implementing the CLF-CBF-QP strategy, managing control computation and constraint formulation.
-    \item \textbf{Simulation Script}: Configurable setups for various scenarios and obstacles, iteratively applying control commands and logging results.
-    \item \textbf{Plotting Utilities}: For visual representation of various trajectories and performance outputs.
+Reusability and maintainability are made easier by the software architecture's systematic organization. Important elements include separate classes for:
+\begin{itemize} \item \textbf{UnicycleModel}: Using state propagation and management techniques to represent the robot.
+    \item \textbf{CLFCBFQP\_Controller}: Putting the CLF-CBF-QP strategy into practice, controlling constraint formulation and control computation.
+    \item \textbf{Simulation Script}: Configurable configurations for different obstacles and scenarios, applying control commands iteratively and recording outcomes.
+    \item \textbf{Plotting Utilities}: To show different paths and performance results visually.
 \end{itemize}
-All code elements are extensively documented to ensure clarity and usability, with an emphasis on modular design principles.
+With a focus on modular design principles, all code elements are thoroughly documented to guarantee clarity and usability.
 
 \section{Results}
-The CLF-CBF-QP controller was evaluated through 100 simulation trials in a Python/NumPy environment, with the robot navigating a 10 m \(\times\) 10 m urban environment containing one to three dynamic pedestrian obstacles. The performance metrics, as defined in Section III.E, are summarized below.
+The robot navigated a 10 m \(\times\) 10 m urban environment with one to three dynamic pedestrian obstacles as part of 100 simulation trials conducted in a Python/NumPy environment to assess the CLF-CBF-QP controller. Below is a summary of the performance metrics as specified in Section III.E.
 
 \subsection{Task Success}
-The robot achieved a 97\% task success rate, successfully reaching within 0.1 m of the goal position in 97 out of 100 trials. Failures occurred in scenarios with multiple fast-moving pedestrians, where the slack variable \(\delta\) remained non-zero for extended periods, indicating temporary immobilization due to safety constraints.
+The robot achieved a 97\% task success rate, successfully reaching within 0.1 m of the goal position in 97 out of 100 trials. The slack variable \(\delta\) remained non-zero for prolonged periods of time in scenarios with multiple fast-moving pedestrians, indicating temporary immobilization due to safety constraints.
 
 \subsection{Safety}
-The controller maintained a minimum distance of 0.5 m from all obstacles, adhering to the safety radius \(d_{\text{safe}} = 0.5 \, \text{m}\). No CBF violations were recorded across all trials, confirming the robustness of the safety constraints. The minimum distance to obstacles averaged 0.62 m, providing an additional safety margin beyond the required threshold.
+Following the safety radius \(d_{\text{safe}} = 0.5 \, \text{m}\), the controller kept a minimum of 0.5 m from all obstacles. All trials showed no CBF violations, demonstrating how strong the safety restrictions are. An extra safety margin above the necessary threshold was provided by the average minimum distance to obstacles of 0.62 m.
 
 \subsection{Time Efficiency}
 The average delivery time was 12.3 s, compared to an optimal unimpeded travel time of 11.1 s at \(v_{\text{max}} = 1.0 \, \text{m/s}\), resulting in a time efficiency of 90.2\% (within 10\% of the optimal baseline). Delays were primarily due to transient halts to avoid pedestrians, with the controller effectively resuming goal convergence once obstacles cleared the path.
 
 \subsection{Control Effort/Energy}
-The control effort, measured as the integral of \(v^2 + \omega^2\) over time, averaged 15.8 \(\text{m}^2/\text{s}^2\), indicating moderate energy consumption. Peaks in control effort corresponded to scenarios requiring sharp angular adjustments (\(\omega\) approaching \(\omega_{\text{max}} = 1.0 \, \text{rad/s}\)) to navigate around pedestrians.
+As the integral of \(v^2 + \omega^2\) over time, the control effort averaged 15.8 \(\text{m}^2/\text{s}^2\), indicating moderate energy consumption. Control effort peaked in situations where navigating around pedestrians required abrupt angular adjustments (\(\omega\) approaching \(\omega_{\text{max}} = 1.0 \, \text{rad/s}\)).
 
-These results demonstrate the CLF-CBF-QP controller’s ability to balance safety and efficiency, achieving high task success and zero safety violations while maintaining near-optimal delivery times in dynamic urban environments.
+In dynamic urban environments, these results show that the CLF-CBF-QP controller can balance efficiency and safety, achieving near-optimal delivery times, zero safety violations, and high task success.
 
 \section{Discussion}
 
 \subsection{Safety and Constraint Satisfaction}
-The implementation of Control Barrier Functions (CBFs) has proven effective in keeping the autonomous delivery robot (ADR) safe from collisions throughout our simulations. This safety is contingent on certain assumptions being met—most critically, that the robot can accurately detect obstacles and obtain their positional and velocity data with minimal latency. In real-world scenarios, potential delays in perception and data processing could result in the barrier constraints being applied using outdated information, potentially leading to collisions. To mitigate this, it is advisable to incorporate a buffer in the definitions of \(d_{\text{safe}}\) or the constant \(\gamma\) to provide additional safety margins.
+Throughout  simulations, the autonomous delivery robot (ADR) has been successfully protected from collisions by the application of Control Barrier Functions (CBFs). This safety depends on a number of presumptions, chief among them being that the robot can reliably identify obstacles and acquire their positional and velocity information with the least amount of latency. The barrier constraints may be applied using out-of-date information in real-world situations due to possible perception and data processing delays, which could result in collisions. This can be lessened by adding a buffer to the definitions of \(d_{\text{safe}}\) or the constant \(\gamma\) to add more safety margins.
 
-Furthermore, the current formulation of our CBF is based on circular safety zones. While this is straightforward, extending these zones to accommodate more complex shapes—such as rectangles for the robot itself or specific trajectories for extended obstacles—could enhance fidelity but also complicate the constraint set.
+Additionally, our CBF's current formulation is predicated on circular safety zones. Although this is simple, expanding these zones to include more intricate shapes like rectangles for the robot or particular paths for longer obstacles could improve fidelity but also make the constraint set more difficult.
 
-The controller’s utilization of the CLF constraint slack (\(\delta\))—triggered when obstacles obstruct progress—is an explicit design choice reflecting the prioritization of safety over goal convergence. Observing the behavior of \(\delta(t)\) aids in evaluating performance; a persistently large \(\delta\) may indicate states where the robot is immobilized or facing a deadlock. In our evaluations, \(\delta\) was predominantly zero, suggesting that the robot continuously progressed toward the target except when momentarily halted by transient interference from pedestrians.
+The explicit design decision to prioritize safety over goal convergence is reflected in the controller's use of the CLF constraint slack (\(\delta\)), which is activated when obstacles impede progress. Performance can be assessed by looking at how \(\delta(t)\) behaves; a consistently high \(\delta\) can suggest that the robot is in a deadlock or immobilized. According to our tests, \(\delta\) was primarily zero, indicating that the robot kept moving in the direction of the target unless it was briefly stopped by pedestrians' interference.
 
 \subsection{Comparisons and Alternatives}
-An alternative strategy to address obstacle avoidance in dynamic environments could involve a hierarchical architecture, wherein a high-level path planner determines a route that the robot would compute using a lower-level controller. Although this could enable adaptive navigation around moving obstacles, it may risk an undue computational burden. In contrast, the collective QP approach offers a continuous navigation logic that implicitly accommodates minor detours without needing to shift operational modes, which is beneficial in reducing the complexities associated with transitions between different control states.
+A hierarchical architecture, in which a high-level path planner establishes a route that the robot would compute using a lower-level controller, could be an alternate approach to obstacle avoidance in dynamic environments. Adaptive navigation around moving obstacles may be made possible by this, but there is a chance that it will result in an excessive computational load. The collective QP approach, on the other hand, provides a continuous navigation logic that implicitly allows for small detours without requiring a change in operational modes. This helps to simplify the process of switching between various control states.
 
-However, the efficacy of our QP method directly depends on the ability to sufficiently model or observe the behaviors of dynamic obstacles. Unpredictable movements, particularly from fast-moving entities, could challenge the robot's ability to comply with safety standards while fulfilling task objectives. Thus, reliable sensor arrays and forecasting capabilities that anticipate the paths of swiftly moving obstacles are paramount.
+However, the ability to adequately observe or model the behaviors of dynamic obstacles is a direct determinant of our QP method's effectiveness. Unpredictable movements could make it difficult for the robot to meet task objectives and safety regulations, especially when coming from swiftly moving objects. Therefore, it is critical to have dependable sensor arrays and forecasting capabilities that can predict the routes of rapidly moving obstacles.
 
 \subsection{Real-Time Performance}
-The QP solving process maintained its efficiency at a frequency of 20 Hz, with individual computations taking only a few milliseconds within our Python-based implementation. Accelerating the QP solving in practical applications could be enhanced through C++ implementations or optimized QP algorithms. While our simulation did not encounter infeasibility issues, circumstances involving conflicting constraints from multiple obstacles could lead to scenarios where the constraints become incompatible. The inclusion of slack in the CLF constraint allows for the robot to yield and remain safe even in complex situations, affirming it as a foundational feature of the controller’s design.
+Within our Python-based implementation, the QP solving process remained efficient at a frequency of 20 Hz, requiring only a few milliseconds for each computation. Optimized QP algorithms or C++ implementations could improve the speed at which QP problems are solved in real-world applications. While our simulation did not encounter infeasibility issues, circumstances involving conflicting constraints from multiple obstacles could lead to scenarios where the constraints become incompatible. Slack is a fundamental component of the controller's design since it enables the robot to yield and stay safe even in challenging circumstances.
 
 \subsection{Extensions}
-This project lays a foundation for several possible extensions that could improve the robustness of the controller. For instance, integrating uncertainty to account for variations in sensor data and predictive modeling could significantly enhance the robot's resilience in dynamic environments. Implementing robust CBF mechanisms or stochastic safety constraints adaptive to different uncertainty levels is a promising direction. Additionally, considering the robot’s dynamic constraints—such as limitations in acceleration—could refine the accuracy of motion commands generated via high-order dynamics models and CBFs, facilitating a more realistic simulation environment.
+This project establishes the framework for a number of potential additions that might strengthen the controller's resilience. The robot's resilience in dynamic environments could be greatly increased, for example, by incorporating uncertainty to account for variations in sensor data and predictive modeling. A promising approach is to use stochastic safety constraints that adapt to varying degrees of uncertainty or strong CBF mechanisms. A more realistic simulation environment could be made possible by taking into account the robot's dynamic constraints, such as its limitations in acceleration, which could improve the accuracy of motion commands produced by high-order dynamics models and CBFs.
 
-Moreover, the architecture could be enhanced by combining this low-level safety controller with a global planning layer. The CLF-CBF-QP could function as a safety filter, refining commands suggested by high-level route planners, effectively harmonizing deliberative planning with reactive safety measures.
+Furthermore, adding a global planning layer to this low-level safety controller could improve the architecture. By improving commands recommended by high-level route planners, the CLF-CBF-QP could serve as a safety filter, successfully balancing reactive safety measures with deliberate planning.
 
-From a societal perspective, fostering public trust through the implementation of socially cooperative behaviors can improve interactions between pedestrians and robots. Adjusting \(d_{\text{safe}}\) to ensure a more considerable buffer in crowded areas could enhance safety, as could introducing CBFs representing personal space for pedestrians.
+From a societal standpoint, pedestrian-robot interactions can be enhanced by establishing public trust through the application of socially cooperative behaviors. Safety could be improved by adding CBFs that represent pedestrians' personal space and adjusting \(d_{\text{safe}}\) to provide a larger buffer in congested areas.\textbf{}
 
 \subsection{Societal and Ethical Considerations}
-Addressing the ethical dimensions associated with the deployment of ADRs in public spaces is crucial. A control system that unintentionally creates discomfort or surprises for pedestrians (for example, by braking suddenly or erratic movement) would not align with community expectations of safety. While our safety constraints inherently provide a necessary buffer, adjusting \(d_{\text{safe}}\) in densely populated areas could enhance pedestrian comfort at the potential cost of operational efficiency.
+It is essential to address the ethical issues surrounding the use of ADRs in public areas. The community's expectations of safety would not be met by a control system that inadvertently causes discomfort or surprises for pedestrians (for instance, by abruptly braking or moving erratically). Adjusting \(d_{\text{safe}}\) in crowded areas may improve pedestrian comfort at the possible expense of operational efficiency, even though our safety constraints naturally provide a necessary buffer.
 
-Privacy concerns merit significant attention, especially regarding the deployment of sensors that may record and relay sensitive information. Implementing strict data handling policies, emphasizing local processing without retaining personal data, is critical. The transition to ADRs may also raise employment considerations, as they might displace human workers or necessitate a reshuffling of roles within logistics networks. Nonetheless, they could also create new technical positions amidst increasing automation.
+Concerns about privacy are important, particularly when it comes to the use of sensors that could capture and transmit private data. It's crucial to put in place stringent data handling guidelines that prioritize local processing while protecting personal information. Because ADRs may replace human labor or require a reorganization of roles within logistics networks, the shift to them may also have an impact on employment. However, in the face of growing automation, they might also generate new technical jobs.
 
-Community engagement strategies—such as transparency regarding trial runs and soliciting feedback—will be essential in mitigating resistance from the public and facilitating the seamless integration of ADR technologies. The success of our project, which emphasizes safety and reliability, contributes to ensuring ADRs operate predictively and reliably—key factors for gaining public trust.
+In order to overcome public opposition and enable the smooth integration of ADR technologies, community engagement tactics—such as being open about trial runs and asking for input—will be crucial. Our project's success, which prioritizes safety and dependability, helps to guarantee that ADRs function predictably and consistently, which are essential components for winning over the public.
 
 \subsection{Summary}
 The implementation of the CLF-CBF-QP approach has successfully achieved the dual objectives of safety and efficiency for ADRs operating in dynamic environments. Its robust mathematical underpinning facilitates the balance between performance and safety precautions, crucial for enhancing the practicality of autonomous robots in human-centric scenarios. The project has been formatted for easy application and extension, allowing engineers and researchers to adapt the framework for various robotic applications. As the field progresses, attention to the additional considerations discussed here will foster advancements necessary for deploying capable ADRs on public roads and sidewalks.
